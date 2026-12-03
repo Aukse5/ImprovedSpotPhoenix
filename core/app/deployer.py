@@ -14,7 +14,8 @@ log = logging.getLogger("spotphoenix.deployer")
 
 LISTENER_SRC = "/app/listener_bundle"  # Listener vieta Core konteineryje
 LISTENER_DIR = "/opt/spotphoenix/listener" # Listener vieta kuriamoje Spot VM 
-
+# Žymė, kad pradinis diegimas atliktas, kad nekartotų cloud-init diegimo ir darbo krūvio paleidimo naujoje VM
+PROVISIONED_MARKER = "/var/lib/spotphoenix/.provisioned"
 
 def exclude(ti: tarfile.TarInfo): # Neperkeliame aplinkos kintamųjų failo ir python sukurtų cache failų
     parts = ti.name.split("/")
@@ -40,12 +41,14 @@ def cloud_init(cfg: settings.Settings) -> str:
             {"path": f"{LISTENER_DIR}/.env", "content": env, "permissions": "0600"},
         ],
         "runcmd": [
+            f"if [ -f {PROVISIONED_MARKER} ]; then exit 0; fi",
             f"tar -xzf {LISTENER_DIR}.tar.gz -C {LISTENER_DIR}",
             "curl -fsSL https://get.docker.com | sh",
             "add-apt-repository -y ppa:criu/ppa",
-            "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y criu", 
+            "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y criu",
             f"cd {LISTENER_DIR} && docker compose up -d --build",
             *cfg.vm.startup_commands,
+            f"mkdir -p /var/lib/spotphoenix && touch {PROVISIONED_MARKER}",
         ],
     }
     return base64.b64encode(("#cloud-config\n" + yaml.safe_dump(doc)).encode()).decode()
