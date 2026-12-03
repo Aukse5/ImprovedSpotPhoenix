@@ -1,0 +1,11 @@
+services:
+  listener:
+    build: .
+    container_name: spotphoenix-listener
+    restart: always          # Paleidžiamas automatiškai įjungus VM
+    privileged: true         # Išplėstinės teisės
+    pid: host                # Mato visus VM procesus
+    network_mode: host
+    env_file: .env
+    volumes:
+      - /var/lib/spotphoenix:/var/lib/spotphoenix   
