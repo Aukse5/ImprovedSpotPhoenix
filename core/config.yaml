@@ -1,0 +1,39 @@
+vm: # Kuriamos Spot VM parametrai
+  name: spot-phoenix # Bazinis pavadinimas
+  resource_group: spot-phoenix-rg # Azure resursų grupė
+  size: Standard_D2as_v5           # VM dydis 
+  admin_username: azureuser       # VM administratoriaus vartotojo vardas
+  # Viešasis SSH raktas prisijungimui prie VM
+  ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID/Y0+YGstHkmmKT7yZRqMEalf97nQZUMhw9p3cpHiNg lenovo@LAPTOP-AG2OLRR6"
+  image: # Ubuntu operacinės sistemos vaizdas
+    publisher: Canonical
+    offer: ubuntu-24_04-lts
+    sku: server
+    version: latest
+  os_disk_size_gb: 30 # Disko dydis
+  os_disk_type: StandardSSD_LRS # Disko tipas
+  open_ports: [22, 80] # Atidaromi prievadai (22 SSH prievadas, 80 HTTP prievadas)
+  startup_commands:   # Darbo krūvio paleidimas pirmą kartą sukūrus VM (testinė programa)
+  - "mkdir -p /var/lib/counter"
+  - "systemd-run --unit=counter -p StandardOutput=null -p StandardError=null /usr/bin/python3 /opt/spotphoenix/listener/counter.py"
+regions:
+  primary: swedencentral # Pirminis regionas kuriame bandoma sukurti Spot VM
+  fallback: [francecentral, germanywestcentral, polandcentral] # Atsarginiai regionai
+
+
+recovery:
+  start_retry_interval: 300   # Intervalas tarp VM paleidimo bandymų
+  max_wait: 3600              # Maksimalus laukimo laikas, po kurio bandomas kitas regionas
+  silence_minutes: 180        # Azure Monitor įspėjimų nutildymo trukmė
+  deallocation_timeout: 1800  # Kiek laukti, kol VM bus sustabdyta, prieš bandant ją paleisti
+  snapshot_copy_timeout: 3600 # Kiek laukti disko kopijos perkėlimo į kitą regioną
+  restore_report_timeout: 900 # Kiek laukti „Listener“ procesų atkūrimo ataskaitos
+
+checkpoints:
+  interval: 300            # Periodinių taškų intervalas
+  processes: [counter.py]  # Procesų, kuriems kuriami kontroliniai taškai pavadinimai
+  keep: 2                  # Kiek paskutinių kontrolinių taškų saugoti
+
+traffic_manager:
+  profile: Phoenix-Traffic-Profiles # Profilis, kuriame registruojama VM
+  resource_group: spot-phoenix-rg   # Profilio resursų grupė
