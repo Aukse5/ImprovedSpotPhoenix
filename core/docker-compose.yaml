@@ -1,0 +1,50 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13
+    container_name: phoenix-rabbitmq
+    hostname: phoenix-rabbitmq       
+    ports:
+      - "5672:5672"       # Pasiekiama Listener moduliams iš visų regionų             
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq                       
+      - ./rabbitmq.conf:/etc/rabbitmq/conf.d/90-spotphoenix.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: always
+
+  core:
+    build:
+      context: ..
+      dockerfile: core/Dockerfile
+    image: spotphoenix-core
+    container_name: phoenix-core
+    restart: always
+    env_file: .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  bootstrap:         # Vienkartinis pradinės VM kūrimo inicijavimas                   
+    build:
+      context: ..
+      dockerfile: core/Dockerfile
+    image: spotphoenix-core
+    command: ["python", "-m", "app.bootstrap"]
+    restart: "no"
+    env_file: .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbitmq-data:
