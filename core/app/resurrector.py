@@ -78,10 +78,23 @@ def start_in_same_region(rg: str, name: str, ctx: dict, deadline: datetime) -> b
         time.sleep(max(0, min(rec.start_retry_interval, remaining)))
     return False
 
+# Prieš disko kopijos daryma, patikrina ar VM sustabdyta (atkūrimui kitame regione)
+def wait_until_stopped(rg: str, name: str, timeout: int) -> bool:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if state(rg, name) in ("deallocated", "stopped"):
+            return True
+        time.sleep(15)
+    return False
 
 # Atkūrimas kitame regione
 def recover_in_other_region(rg, old, tags, event_id, started) -> None:
     cfg = settings.get()
+
+    if not wait_until_stopped(rg, old.name, cfg.recovery.deallocation_timeout):
+        fail(rg, old, "VM nebuvo sustabdyta, disko kopija nekuriama")
+        return
+
     stamp = datetime.now(timezone.utc).strftime("%m%d%H%M")
     snap_name = f"{cfg.vm.name}-snap-{stamp}" # Momentinės disko kopijos pavadinimas
 
