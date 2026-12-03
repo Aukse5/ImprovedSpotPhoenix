@@ -7,5 +7,7 @@ services:
     pid: host                # Mato visus VM procesus
     network_mode: host
     env_file: .env
+    logging:
+      driver: journald      
     volumes:
-      - /var/lib/spotphoenix:/var/lib/spotphoenix   
+      - /var/lib/spotphoenix:/var/lib/spotphoenix
