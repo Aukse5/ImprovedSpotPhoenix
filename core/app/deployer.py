@@ -42,6 +42,8 @@ def cloud_init(cfg: settings.Settings) -> str:
         ],
         "runcmd": [
             f"if [ -f {PROVISIONED_MARKER} ]; then exit 0; fi",
+            # Automatiniai atnaujinimai išjungiami, nes pakeitus sistemos failus CRIU nebegali atkurti procesų
+            "apt-get remove -y unattended-upgrades",
             f"tar -xzf {LISTENER_DIR}.tar.gz -C {LISTENER_DIR}",
             "curl -fsSL https://get.docker.com | sh",
             "add-apt-repository -y ppa:criu/ppa",
