@@ -168,12 +168,16 @@ def listener_restore_report(payload: dict) -> None:
     safe_call("VM pažymėjimas kaip veikiančios", azure_ops.merge_tags, payload["resource_group"], name, {STATE_TAG: STATE_RUNNING})
     procs = ", ".join(f"{p['name']} ({'atkurtas' if p.get('ok') else 'klaida'})" 
                       for p in restore.get("processes", [])) or "-"
-    notify("processes_restored", name, region, {
-        "Būsena": restore.get("status", "-"),
+    # Tikrinama ar pavyko sėkmingai atkurti procesus iš kontrolinio taško
+    status = restore.get("status", "-")
+    event = "processes_restored" if status == "restored" else "processes_restored_failed"
+    notify(event, name, region, {
+        "Būsena": status,
         "Kontrolinis taškas": restore.get("snapshot", "-"),
         "Sukurtas": restore.get("created", "-"),
         "Procesai": procs,
     }, payload.get("timestamp"))
+
 
 # Jei per nustatytą laiką negauta Listener ataskaita, VM pažymima kaip veikianti
 @app.task(name="tasks.finalize_recovery")
