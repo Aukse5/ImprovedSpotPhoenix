@@ -18,7 +18,7 @@ app.conf.update(
     accept_content=["json"],
     timezone="UTC",
     enable_utc=True,
-    task_ignore_result=True,    # Užduočių rezultatai nesaugomi, atskira rezultatų saugykla nereikalinga
+    task_ignore_result=True,    
     # „At least once“ principas: pranešimas patvirtinamas tik įvykdžius užduotį, o nutrūkus darbininkui grąžinamas į eilę
     task_acks_late=True,
     task_reject_on_worker_lost=True,
