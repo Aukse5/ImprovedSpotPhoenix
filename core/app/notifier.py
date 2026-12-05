@@ -16,6 +16,7 @@ EVENTS = {
     "restored_same_region":  ("VM atkurta tame pačiame regione", 0x2ECC71),
     "restored_other_region": ("VM atkurta kitame regione", 0x3498DB),
     "processes_restored":    ("Procesų atkūrimas iš kontrolinio taško", 0x1ABC9C),
+    "processes_restored_failed":  ("Procesų atkurti nepavyko", 0xE74C3C),
     "recovery_failed":       ("Atkūrimas nepavyko", 0xE74C3C),
     "warning":               ("Įspėjimas", 0xF1C40F),
 }
