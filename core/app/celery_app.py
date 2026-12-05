@@ -3,8 +3,9 @@ import logging
 
 from celery import Celery
 
-for name in ("azure.core.pipeline.policies.http_logging_policy", "azure.identity"):
-    logging.getLogger(name).setLevel(logging.WARNING) # Azure SDK į žurnalą prideda tik pranešimus apie klaidas ir įspėjimus
+# Nustatome, kad į žurnalą būtų įrašomi tik tie Azure SDK pranešimai, kurie yra įspėjimai arba klaidos
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
+logging.getLogger("azure.identity").setLevel(logging.WARNING)
 
 app = Celery(
     "spot_phoenix",
